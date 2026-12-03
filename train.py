@@ -18,10 +18,12 @@ MODELS_DIR = os.path.join(HERE, "models")
 WEIGHTS_PATH = os.path.join(MODELS_DIR, "mnist_weights.npz")
 
 # --- settings (tweak these to experiment) ---
-HIDDEN = 64          # neurons in the hidden layer
-EPOCHS = 10          # how many full passes over the training set
+HIDDEN = 128         # neurons in the hidden layer
+EPOCHS = 15          # how many full passes over the training set
 BATCH_SIZE = 64      # images processed per update step
-LEARNING_RATE = 0.5  # how big each weight nudge is
+LEARNING_RATE = 0.1  # how big each weight nudge is (momentum lets this be small)
+LR_DECAY = 0.95      # shrink the learning rate a little each epoch, for a
+                     # gentler landing near the end of training
 
 
 def accuracy(net, X, y):
@@ -41,6 +43,7 @@ def main():
     n = X_train.shape[0]
     rng = np.random.default_rng(0)
 
+    lr = LEARNING_RATE
     for epoch in range(1, EPOCHS + 1):
         # Shuffle the order each epoch so batches differ.
         order = rng.permutation(n)
@@ -52,7 +55,9 @@ def main():
 
             probs, cache = net.forward(Xb)        # 1. forward
             grads = net.backward(cache, yb)        # 2. + 3. loss & gradients
-            net.step(grads, LEARNING_RATE)         # 4. update weights
+            net.step(grads, lr)                    # 4. update weights
+
+        lr *= LR_DECAY                             # ease off the step size
 
         # Report progress once per epoch.
         probs, _ = net.forward(X_train)

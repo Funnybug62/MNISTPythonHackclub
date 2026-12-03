@@ -82,10 +82,23 @@ def to_mnist_vector(gray):
     small = Image.fromarray(crop.astype(np.uint8)).resize((new_w, new_h), Image.BILINEAR)
     small = np.asarray(small, dtype=np.float32)
 
-    # Paste it centered into a 28x28 black box.
+    # Paste it roughly centered into a 28x28 black box...
     canvas = np.zeros((28, 28), dtype=np.float32)
     oy, ox = (28 - new_h) // 2, (28 - new_w) // 2
     canvas[oy:oy + new_h, ox:ox + new_w] = small
+
+    # ...then shift so the CENTER OF MASS sits at the middle (14, 14). This is
+    # exactly how the real MNIST images were centered. It matters a lot for
+    # lopsided digits like 7 (ink is top-heavy), whose center of mass is far
+    # from the box center -- without this the network sees it off-position.
+    total = canvas.sum()
+    if total > 0:
+        rows = np.arange(28)
+        cy = (rows[:, None] * canvas).sum() / total   # mass-weighted row
+        cx = (rows[None, :] * canvas).sum() / total   # mass-weighted column
+        shift_y = int(round(14 - cy))
+        shift_x = int(round(14 - cx))
+        canvas = np.roll(canvas, (shift_y, shift_x), axis=(0, 1))
 
     return (canvas / 255.0).reshape(1, 784)   # same 0..1 scaling as training
 
