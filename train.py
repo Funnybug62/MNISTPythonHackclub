@@ -1,12 +1,3 @@
-"""Train the network on MNIST, then save the weights.
-
-Run:  python train.py
-
-"Iterative" learning = loop over the data many times (epochs), and within each
-epoch loop over small batches of images, doing forward -> backward -> update
-on each batch. The network slowly gets better at guessing digits.
-"""
-
 import os
 import numpy as np
 
@@ -42,7 +33,6 @@ def main():
 
     lr = LEARNING_RATE
     for epoch in range(1, EPOCHS + 1):
-        # shuffle to prevent over fitting
         order = rng.permutation(n)
 
         for start in range(0, n, BATCH_SIZE):
@@ -50,7 +40,7 @@ def main():
             Xb, yb = X_train[idx], y_train_oh[idx]
 
             probs, cache = net.forward(Xb) # forward pass
-            grads = net.backward(cache, yb) # get loss and gradient
+            grads = net.backward(cache, yb) # get gradient
             net.step(grads, lr) # update weights
 
         lr *= LR_DECAY

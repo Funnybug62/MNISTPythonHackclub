@@ -23,7 +23,6 @@ def softmax(scores):
     exp = np.exp(shifted)
     return exp / exp.sum(axis=1, keepdims=True)
 
-
 class Network:
     def __init__(self, hidden=128, momentum=0.9, seed=0):
         """Create the weight matrices filled with small random numbers.
@@ -97,7 +96,6 @@ class Network:
         np.savez(path, W1=self.W1, b1=self.b1, W2=self.W2, b2=self.b2)
 
     def load(self, path):
-        """Load weights saved earlier."""
         data = np.load(path)
         self.W1, self.b1, self.W2, self.b2 = data["W1"], data["b1"], data["W2"], data["b2"]
         return self
