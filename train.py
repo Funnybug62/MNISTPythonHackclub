@@ -17,23 +17,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS_DIR = os.path.join(HERE, "models")
 WEIGHTS_PATH = os.path.join(MODELS_DIR, "mnist_weights.npz")
 
-# --- settings (tweak these to experiment) ---
-HIDDEN = 128         # neurons in the hidden layer
-EPOCHS = 15          # how many full passes over the training set
-BATCH_SIZE = 64      # images processed per update step
-LEARNING_RATE = 0.1  # how big each weight nudge is (momentum lets this be small)
-LR_DECAY = 0.95      # shrink the learning rate a little each epoch, for a
-                     # gentler landing near the end of training
-
+# --- settings ---
+HIDDEN = 128 # neurons in hidden layer
+EPOCHS = 15 # passes over training data
+BATCH_SIZE = 64 # images processed per training step
+LEARNING_RATE = 0.1 
+LR_DECAY = 0.95      # simple LR scheduling
 
 def accuracy(net, X, y):
-    """Fraction of images the network labels correctly (0.0 - 1.0)."""
     preds = net.predict(X)
     return (preds == y).mean()
 
 
 def main():
-    print("Loading data...")
+    print("loading data...")
     X_train, y_train = data.load_split("train")
     X_test, y_test = data.load_split("test")
     y_train_oh = data.one_hot(y_train)
@@ -45,21 +42,19 @@ def main():
 
     lr = LEARNING_RATE
     for epoch in range(1, EPOCHS + 1):
-        # Shuffle the order each epoch so batches differ.
+        # shuffle to prevent over fitting
         order = rng.permutation(n)
 
-        # Walk through the training set one batch at a time.
         for start in range(0, n, BATCH_SIZE):
             idx = order[start:start + BATCH_SIZE]
             Xb, yb = X_train[idx], y_train_oh[idx]
 
-            probs, cache = net.forward(Xb)        # 1. forward
-            grads = net.backward(cache, yb)        # 2. + 3. loss & gradients
-            net.step(grads, lr)                    # 4. update weights
+            probs, cache = net.forward(Xb) # forward pass
+            grads = net.backward(cache, yb) # get loss and gradient
+            net.step(grads, lr) # update weights
 
-        lr *= LR_DECAY                             # ease off the step size
+        lr *= LR_DECAY
 
-        # Report progress once per epoch.
         probs, _ = net.forward(X_train)
         loss = cross_entropy(probs, y_train_oh)
         test_acc = accuracy(net, X_test, y_test)
