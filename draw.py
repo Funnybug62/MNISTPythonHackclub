@@ -29,6 +29,7 @@ WEIGHTS_PATH = os.path.join(HERE, "models", "mnist_weights.npz")
 
 CANVAS = 280          # drawing area is 280x280 pixels (10x the 28x28 MNIST grid)
 PANEL = 220           # width of the results panel on the right
+WINDOW_H = 430        # taller than the canvas so all ten bars fit on screen
 BRUSH = 12            # brush radius in pixels
 BG = (0, 0, 0)        # black background -- MNIST digits are light on dark
 INK = (255, 255, 255) # white stroke
@@ -118,10 +119,10 @@ def render(screen, canvas, probs):
 
     # A small labelled bar for every digit 0-9.
     for d in range(10):
-        y = 210 + d * 16
-        draw_digit(screen, d, CANVAS + 18, y - 2, 10, 14, 2, (200, 200, 200))  # tiny label
-        pygame.draw.rect(screen, (90, 90, 90), (CANVAS + 42, y, 150, 11), 1)
-        pygame.draw.rect(screen, (120, 200, 120), (CANVAS + 42, y, int(probs[d] * 150), 11))
+        y = 205 + d * 21
+        draw_digit(screen, d, CANVAS + 16, y - 1, 11, 15, 2, (200, 200, 200))  # tiny label
+        pygame.draw.rect(screen, (90, 90, 90), (CANVAS + 42, y, 150, 13), 1)
+        pygame.draw.rect(screen, (120, 200, 120), (CANVAS + 42, y, int(probs[d] * 150), 13))
 
 
 def main():
@@ -133,7 +134,7 @@ def main():
     net = Network().load(WEIGHTS_PATH)
 
     pygame.init()
-    screen = pygame.display.set_mode((CANVAS + PANEL, CANVAS))
+    screen = pygame.display.set_mode((CANVAS + PANEL, WINDOW_H))
     pygame.display.set_caption("MNIST live demo -- draw a digit (c = clear)")
     clock = pygame.time.Clock()
 
