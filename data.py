@@ -9,7 +9,6 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "mnist_images")
 
-
 def load_split(split, limit_per_class=None):
     """load a test or train split
     Returns:

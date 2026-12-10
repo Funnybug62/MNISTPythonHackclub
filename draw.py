@@ -1,6 +1,6 @@
 """
 Controls:
-    draw            hold the left mouse button and move
+    draw                hold the left mouse button and move 
     c  /  right-click   clear the canvas
     esc / close window  quit
 """

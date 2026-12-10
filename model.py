@@ -10,10 +10,8 @@
 
 import numpy as np
 
-
 def relu(x):
     return np.maximum(0, x)
-
 
 def softmax(scores):
     """
@@ -61,8 +59,9 @@ class Network:
         X, z1, a1, probs = cache
         n = X.shape[0]
 
-        dz2 = (probs - y_onehot) / n
-        dW2 = a1.T @ dz2
+        # dz2 is the error of each output and finds the gradient by doing the matmul w/ a1.T
+        dz2 = (probs - y_onehot) / n # the error of the outputs
+        dW2 = a1.T @ dz2 # error at each output x each neuron's contribution
         db2 = dz2.sum(axis=0)
 
         da1 = dz2 @ self.W2.T
@@ -104,6 +103,6 @@ def cross_entropy(probs, y_onehot):
     """
     loss function
     """
-    eps = 1e-9  # avoid log(0)
+    eps = 1e-9
     correct = (y_onehot * np.log(probs + eps)).sum(axis=1)
     return -correct.mean()
