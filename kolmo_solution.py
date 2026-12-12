@@ -5,7 +5,7 @@ T=[];Q=[]
 for b,f in enumerate(F):Q+=[len(T)];T+=[b]*f
 o=[]
 for i in range(0,len(S),3000):
-    x=0
-    for c in S[i:i+3000]:d=(ord(c)-13312)%1114112;x=x*1090560+d-(d>41983)*10240
-    while x>1:q,r=divmod(x,16384);b=T[r];x,u=divmod(F[b]*q+r-Q[b],562949953421312);o+=struct.unpack('d',struct.pack('q',4598175219545276416+(b<<49)+u))
+ x=0
+ for c in S[i:i+3000]:d=(ord(c)-13312)%1114112;x=x*1090560+d-(d>41983)*10240
+ while x>1:q,r=divmod(x,16384);b=T[r];x,u=divmod(F[b]*q+r-Q[b],562949953421312);o+=struct.unpack('d',struct.pack('q',4598175219545276416+(b<<49)+u))
 print('\n'.join('%.18e'%v for v in o+[.8]*(100000-len(o))))
